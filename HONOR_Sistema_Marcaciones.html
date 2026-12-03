@@ -128,6 +128,7 @@ body{font-family:'DM Sans',sans-serif;background:var(--cream);color:var(--navy);
 .s-PERMISO{background:#fef3c7;color:#92400e;}
 .s-CAP{background:var(--blue-l);color:#1e3a8a;}
 .s-RENUNCIA{background:var(--gray-ll);color:var(--gray);}
+.s-DESPIDO{background:#fee2e2;color:#7f1d1d;}
 
 /* ── HOY VIEW ── */
 .hoy-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:.75rem;}
@@ -144,6 +145,25 @@ body{font-family:'DM Sans',sans-serif;background:var(--cream);color:var(--navy);
 .hoy-status{font-size:.72rem;font-weight:700;padding:.2rem .5rem;border-radius:5px;display:inline-block;margin-bottom:.25rem;}
 .hoy-horas{font-size:.68rem;color:var(--gray);}
 .hoy-sin{font-size:.72rem;color:var(--gray);font-style:italic;padding:.25rem 0;}
+/* Selector Promotores / Impulsadoras de la pestaña Hoy */
+.hoy-seg{display:inline-flex;background:var(--white);border:1.5px solid var(--gray-l);border-radius:10px;padding:3px;gap:3px;flex-shrink:0;}
+.hoy-seg button{border:none;background:none;border-radius:7px;padding:.45rem .9rem;font-family:'DM Sans',sans-serif;font-size:.78rem;font-weight:700;color:var(--gray);cursor:pointer;white-space:nowrap;}
+.hoy-seg button.active{background:var(--navy);color:var(--white);}
+.hoy-camp-hdr{font-size:.82rem;font-weight:700;margin:.25rem 0 .5rem;display:flex;align-items:center;gap:.4rem;flex-wrap:wrap;}
+.hoy-camp-sub{font-weight:400;color:var(--gray);font-size:.75rem;}
+/* Impulsos con la forma de Nómina: lista propia de impulsadoras + calendario */
+#impPersonList{overflow-y:auto;flex:1;}
+.nomina-seg-wrap{padding:.75rem .75rem 0;}
+.nomina-seg{display:flex;width:100%;}
+.nomina-seg button{flex:1;padding:.45rem .3rem;font-size:.74rem;}
+.imp-chip{padding:.25rem .65rem;border-radius:20px;font-size:.7rem;font-weight:600;cursor:pointer;border:1.5px solid var(--gray-l);color:var(--gray);background:var(--white);}
+.imp-chip.active{background:var(--navy);color:var(--white);border-color:var(--navy);}
+.day-card.sin-camp{opacity:.35;cursor:default;pointer-events:none;}
+.imp-dia-ent{width:100%;display:flex;flex-direction:column;align-items:center;gap:.2rem;}
+.imp-dia-ent + .imp-dia-ent{border-top:1px dashed var(--gray-l);padding-top:.25rem;}
+.imp-dia-camp{font-size:.55rem;color:var(--gray);text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;width:100%;}
+.imp-camps-lista{display:flex;flex-wrap:wrap;gap:.3rem;margin-top:.35rem;}
+.imp-camp-tag{font-size:.65rem;padding:.15rem .45rem;border-radius:5px;background:var(--gray-ll);color:var(--navy);}
 
 /* ── STATS ── */
 .stats-row{display:grid;grid-template-columns:repeat(4,1fr);gap:.75rem;margin-bottom:1rem;}
@@ -188,6 +208,7 @@ body{font-family:'DM Sans',sans-serif;background:var(--cream);color:var(--navy);
 .pill.selected-PERMISO{background:#fef3c7;color:#92400e;border-color:#92400e;}
 .pill.selected-CAP{background:var(--blue-l);color:#1e3a8a;border-color:#1e3a8a;}
 .pill.selected-RENUNCIA{background:var(--gray-ll);color:var(--gray);border-color:var(--gray);}
+.pill.selected-DESPIDO{background:#fee2e2;color:#7f1d1d;border-color:#7f1d1d;}
 
 /* PHOTO */
 .photo-upload{border:2px dashed var(--gray-l);border-radius:10px;min-height:120px;display:flex;align-items:center;justify-content:center;cursor:pointer;overflow:hidden;position:relative;background:var(--gray-ll);}
@@ -267,7 +288,7 @@ body{font-family:'DM Sans',sans-serif;background:var(--cream);color:var(--navy);
 
   .app-body{margin-top:0;flex-direction:column;height:auto;overflow:visible;}
   .sidebar{width:100%;position:static;height:auto;max-height:none;border-right:none;border-bottom:1px solid var(--gray-l);}
-  #personList{max-height:280px;}
+  #personList,#impPersonList{max-height:280px;}
   .main{margin-left:0;padding:.85rem;height:auto;overflow:visible;}
 
   .stats-row{grid-template-columns:repeat(2,1fr);}
@@ -310,7 +331,6 @@ body{font-family:'DM Sans',sans-serif;background:var(--cream);color:var(--navy);
 <nav class="nav-tabs">
   <div class="nav-tab active" onclick="switchTab('hoy')" id="tab-hoy">📊 Hoy</div>
   <div class="nav-tab" onclick="switchTab('nomina')" id="tab-nomina">👥 Nómina</div>
-  <div class="nav-tab" onclick="switchTab('impulsos')" id="tab-impulsos">⚡ Impulsos</div>
   <div class="nav-tab" onclick="switchTab('hhee')" id="tab-hhee">⏱ HHEE</div>
   <div class="nav-tab" onclick="switchTab('cierre')" id="tab-cierre">📁 Cierre</div>
 </nav>
@@ -321,6 +341,12 @@ body{font-family:'DM Sans',sans-serif;background:var(--cream);color:var(--navy);
 <!-- ══════════════════ SIDEBAR ══════════════════ -->
 <aside class="sidebar" id="sidebar">
   <div class="sidebar-top">
+    <div class="nomina-seg-wrap" id="nominaSegPromo" style="display:none">
+      <div class="hoy-seg nomina-seg">
+        <button class="active" data-modo="promotores" onclick="setNominaModo('promotores')">👥 Promotores</button>
+        <button data-modo="impulsos" onclick="setNominaModo('impulsos')">⚡ Impulsadoras</button>
+      </div>
+    </div>
     <div class="sidebar-section" id="sidebarTitle">Equipo</div>
     <div class="sidebar-search">
       <span class="s-ico">🔍</span>
@@ -329,11 +355,35 @@ body{font-family:'DM Sans',sans-serif;background:var(--cream);color:var(--navy);
     <div class="filter-chips" id="filterChips">
       <div class="chip active" data-filter="activos" onclick="setSidebarFilter('activos')">Activos</div>
       <div class="chip" data-filter="todos" onclick="setSidebarFilter('todos')">Todos</div>
-      <div class="chip" data-filter="inactivos" onclick="setSidebarFilter('inactivos')">Inactivos</div>
+      <div class="chip" data-filter="inactivos" onclick="setSidebarFilter('inactivos')">De baja</div>
     </div>
   </div>
   <div id="personList"></div>
   <button class="sidebar-add-btn" id="sidebarAddBtn" onclick="openAddPerson()">+ Agregar persona</button>
+</aside>
+
+<!-- Lista propia de impulsadoras (no se mezcla con la de promotores) -->
+<aside class="sidebar" id="impSidebar" style="display:none">
+  <div class="sidebar-top">
+    <div class="nomina-seg-wrap">
+      <div class="hoy-seg nomina-seg">
+        <button data-modo="promotores" onclick="setNominaModo('promotores')">👥 Promotores</button>
+        <button class="active" data-modo="impulsos" onclick="setNominaModo('impulsos')">⚡ Impulsadoras</button>
+      </div>
+    </div>
+    <div class="sidebar-section">Impulsadoras</div>
+    <div class="sidebar-search">
+      <span class="s-ico">🔍</span>
+      <input type="text" id="impSideSearch" placeholder="Buscar nombre o cédula..." oninput="renderImpSidebar()">
+    </div>
+    <div class="filter-chips" id="impChips">
+      <div class="imp-chip active" data-f="activas" onclick="setImpSideFiltro('activas')">Activas</div>
+      <div class="imp-chip" data-f="todas" onclick="setImpSideFiltro('todas')">Todas</div>
+      <div class="imp-chip" data-f="baja" onclick="setImpSideFiltro('baja')">De baja</div>
+    </div>
+  </div>
+  <div id="impPersonList"></div>
+  <button class="sidebar-add-btn" onclick="openNuevaImpulsadora()">+ Agregar impulsadora</button>
 </aside>
 
 <!-- ══════════════════ MAIN CONTENT ══════════════════ -->
@@ -341,8 +391,14 @@ body{font-family:'DM Sans',sans-serif;background:var(--cream);color:var(--navy);
 
 <!-- ── HOY ── -->
 <div id="view-hoy">
+  <div style="margin-bottom:.75rem">
+    <div class="hoy-seg" id="hoySeg">
+      <button class="active" data-modo="promotores" onclick="setHoyModo('promotores')">👥 Promotores</button>
+      <button data-modo="impulsos" onclick="setHoyModo('impulsos')">⚡ Impulsadoras</button>
+    </div>
+  </div>
   <div class="stats-row" id="statsRow"></div>
-  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:.65rem;gap:1rem">
+  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:.65rem;gap:1rem;flex-wrap:wrap">
     <div style="font-size:.82rem;font-weight:700;color:var(--gray);text-transform:uppercase;letter-spacing:.06em" id="hoyLabel"></div>
     <div style="position:relative;max-width:260px;flex:1">
       <span style="position:absolute;left:.75rem;top:50%;transform:translateY(-50%);color:var(--gray)">🔍</span>
@@ -369,17 +425,13 @@ body{font-family:'DM Sans',sans-serif;background:var(--cream);color:var(--navy);
 
 <!-- ── IMPULSOS ── -->
 <div id="view-impulsos" style="display:none">
-  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem">
-    <div>
-      <div style="font-size:1rem;font-weight:700">Campañas de impulso</div>
-      <div style="font-size:.78rem;color:var(--gray);margin-top:.15rem">Personas que trabajan por campaña. Marcan con foto en la misma app, pero sus marcaciones van aparte de la nómina fija.</div>
-    </div>
-    <div style="display:flex;gap:.5rem;align-items:center">
-      <label style="font-size:.75rem;color:var(--gray);display:flex;gap:.3rem;align-items:center;cursor:pointer"><input type="checkbox" id="impVerFinalizadas" onchange="renderImpulsos(false)"> Ver finalizadas</label>
-      <button class="btn-action secondary" onclick="openAddCampania()">+ Nueva campaña</button>
-    </div>
-  </div>
-  <div id="impulsosContent"></div>
+ <div id="impPersonView" style="display:none">
+  <div id="impPersonHdr"></div>
+  <div id="impPersonCal"></div>
+ </div>
+ <div id="impCampView">
+  <div class="empty-state"><div class="ico">⚡</div><div class="msg">Seleccioná una impulsadora del listado o buscá por nombre o cédula</div></div>
+ </div>
 </div>
 
 <!-- ── HHEE ── -->
@@ -432,7 +484,7 @@ body{font-family:'DM Sans',sans-serif;background:var(--cream);color:var(--navy);
   <div class="cierre-section">
     <div class="cierre-title">🗂 Resumen de Asistencia</div>
     <div class="cierre-desc">Vista general del mes con todos los promotores y sus estados.</div>
-    <button class="btn-action secondary" onclick="switchTab('nomina');switchView('resumen')">Ver Resumen →</button>
+    <button class="btn-action secondary" onclick="setNominaModo('promotores');switchView('resumen')">Ver Resumen →</button>
   </div>
 </div>
 
@@ -618,6 +670,27 @@ body{font-family:'DM Sans',sans-serif;background:var(--cream);color:var(--navy);
 </div>
 </div>
 
+<!-- Agregar impulsadora (crea el perfil dentro de una campaña) -->
+<div class="overlay" id="impNuevaOverlay" onclick="closeNuevaImpulsadora()">
+<div class="modal modal-sm" onclick="event.stopPropagation()">
+  <button class="modal-close" onclick="closeNuevaImpulsadora()">✕</button>
+  <div class="modal-title" id="impNuevaTitulo">Agregar impulsadora</div>
+  <div class="field-group">
+    <label class="field-label">Nombre completo</label>
+    <input class="field-input" id="impNuevaNombre" type="text" placeholder="APELLIDO APELLIDO, NOMBRE">
+  </div>
+  <div class="field-group">
+    <label class="field-label">Cédula</label>
+    <input class="field-input" id="impNuevaCi" type="text" inputmode="numeric" placeholder="Solo números">
+    <div style="font-size:.72rem;color:var(--gray);margin-top:.3rem">Con esta cédula se busca en la app de marcaciones.</div>
+  </div>
+  <div class="modal-actions">
+    <button class="btn-cancel" onclick="closeNuevaImpulsadora()">Cancelar</button>
+    <button class="btn-save" id="impNuevaSaveBtn" onclick="saveNuevaImpulsadora()">Crear perfil</button>
+  </div>
+</div>
+</div>
+
 <!-- Campaña Impulso Modal -->
 <div class="overlay" id="campaniaOverlay" onclick="closeCampaniaModal()">
 <div class="modal modal-sm" onclick="event.stopPropagation()">
@@ -746,7 +819,7 @@ const GAS_SECRET = 'HONOR2026';
 const STATUS_LABELS = {
   PRESENTE:'OK', AUSENTE:'AUSENTE', LIBRE:'DIA LIBRE', REPOSO:'REPOSO',
   JUSTIFICADO:'JUSTIFICADO', FERIADO:'FERIADO', VACACIONES:'VACACIONES',
-  MATERNIDAD:'MATERNIDAD', PERMISO:'PERMISO', CAP:'CAP', RENUNCIA:'RENUNCIA'
+  MATERNIDAD:'MATERNIDAD', PERMISO:'PERMISO', CAP:'CAP', RENUNCIA:'RENUNCIA', DESPIDO:'DESPIDO'
 };
 
 const INITIAL_PERSONS = [
@@ -922,19 +995,41 @@ function populateHheePersons() {
 // ══════════════════════════════════════════════
 // TABS
 // ══════════════════════════════════════════════
+// Nómina tiene dos botones (03/12/2026): Promotores (la nomina fija de siempre)
+// e Impulsadoras (lo que antes era la pestaña Impulsos, que se quito del menu).
+let nominaModo = 'promotores';
+
+function setNominaModo(m) {
+  nominaModo = m;
+  // Volver a tocar "Impulsadoras" lleva al inicio (lista de campañas con sus
+  // marcaciones, Excel y PDF), ya que no hay boton "Ver campañas".
+  if (m === 'impulsos') impVerCampanias();
+  switchTab('nomina');
+}
+
 function switchTab(tab) {
+  // "impulsos" ya no es una pestaña: es Nómina con el boton Impulsadoras
+  if (tab === 'impulsos') { nominaModo = 'impulsos'; tab = 'nomina'; }
   currentTab = tab;
+  const vista = (tab === 'nomina' && nominaModo === 'impulsos') ? 'impulsos' : tab;
   document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
   document.getElementById('tab-'+tab).classList.add('active');
   document.querySelectorAll('[id^="view-"]').forEach(v => v.style.display='none');
-  document.getElementById('view-'+tab).style.display = 'block';
+  document.getElementById('view-'+vista).style.display = 'block';
+  document.querySelectorAll('.nomina-seg button').forEach(b => b.classList.toggle('active', b.dataset.modo === nominaModo));
+  document.getElementById('nominaSegPromo').style.display = tab === 'nomina' ? '' : 'none';
 
   const sidebar = document.getElementById('sidebar');
   const sidebarTitle = document.getElementById('sidebarTitle');
   const addBtn = document.getElementById('sidebarAddBtn');
+  document.getElementById('impSidebar').style.display = vista === 'impulsos' ? 'flex' : 'none';
 
-  if (tab === 'hoy') {
-    sidebar.style.display = 'flex';
+  if (vista === 'impulsos') {
+    sidebar.style.display = 'none';
+    Object.keys(impMesCache).forEach(k => delete impMesCache[k]);   // datos frescos al entrar
+    renderImpulsos();
+  } else if (tab === 'hoy') {
+    sidebar.style.display = hoyModo === 'impulsos' ? 'none' : 'flex';
     sidebarTitle.textContent = 'Equipo';
     addBtn.style.display = 'none';
     renderHoy();
@@ -946,9 +1041,6 @@ function switchTab(tab) {
     addBtn.onclick = openAddPerson;
     renderSidebar();
     if (selectedPersonId) renderNominaForPerson(selectedPersonId);
-  } else if (tab === 'impulsos') {
-    sidebar.style.display = 'none';
-    renderImpulsos();
   } else if (tab === 'hhee') {
     sidebar.style.display = 'none';
     renderHheeView();
@@ -1033,7 +1125,7 @@ async function renderSidebar() {
 async function selectPerson(id) {
   selectedPersonId = id;
   if (currentTab === 'hoy' || currentTab === 'nomina') {
-    if (currentTab === 'hoy') switchTab('nomina');
+    if (currentTab === 'hoy') { nominaModo = 'promotores'; switchTab('nomina'); }
     renderSidebar();
     renderNominaForPerson(id);
   }
@@ -1042,7 +1134,26 @@ async function selectPerson(id) {
 // ══════════════════════════════════════════════
 // HOY
 // ══════════════════════════════════════════════
+// Selector Promotores / Impulsadoras (03/12/2026): la pestaña Hoy mostraba
+// solo la nomina fija; las impulsadoras de las campañas vigentes se veian
+// recien entrando a Impulsos → campaña → Marcaciones. Ahora se elige aca.
+let hoyModo = 'promotores';
+let hoyRenderSeq = 0;          // evita que una carga vieja pise a la nueva al cambiar rapido
+let hoyImpTarjetas = [];
+
+function setHoyModo(m) {
+  hoyModo = m;
+  document.querySelectorAll('#hoySeg button').forEach(b => b.classList.toggle('active', b.dataset.modo === m));
+  const s = document.getElementById('hoySearch');
+  s.value = '';
+  s.placeholder = m === 'impulsos' ? 'Buscar impulsadora o cédula...' : 'Buscar promotor...';
+  if (currentTab === 'hoy') document.getElementById('sidebar').style.display = m === 'impulsos' ? 'none' : 'flex';
+  renderHoy();
+}
+
 async function renderHoy() {
+  const seq = ++hoyRenderSeq;
+  if (hoyModo === 'impulsos') return renderHoyImpulsos(seq);
   const now = new Date();
   const today = now.toISOString().slice(0,10);
   const DAYS = ['Domingo','Lunes','Martes','Miércoles','Jueves','Viernes','Sábado'];
@@ -1056,10 +1167,12 @@ async function renderHoy() {
   let presentes = 0, ausentes = 0, sinReg = 0;
 
   const grid = document.getElementById('hoyGrid');
+  grid.className = 'hoy-grid';
   grid.innerHTML = '';
 
   for (const p of activePers) {
     const rec = await dbGet('days', p.id + '_' + today);
+    if (seq !== hoyRenderSeq) return;
     const status = rec?.status || null;
     if (status === 'PRESENTE') presentes++;
     else if (status === 'AUSENTE') ausentes++;
@@ -1108,6 +1221,83 @@ async function renderHoy() {
   `;
 }
 
+// Hoy → Impulsadoras: igual que promotores, una tarjeta por impulsadora
+// activa, haya marcado o no. Tocar la tarjeta abre su ficha en Nómina.
+async function renderHoyImpulsos(seq) {
+  const grid = document.getElementById('hoyGrid');
+  const stats = document.getElementById('statsRow');
+  const hoy = impHoy();
+  const now = new Date();
+  const DAYS = ['Domingo','Lunes','Martes','Miércoles','Jueves','Viernes','Sábado'];
+  const MONTHS = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','setiembre','octubre','noviembre','diciembre'];
+  document.getElementById('hoyLabel').textContent =
+    DAYS[now.getDay()] + ', ' + now.getDate() + ' de ' + MONTHS[now.getMonth()] + ' ' + now.getFullYear();
+  grid.className = 'hoy-grid';
+  if (!imp.cargado) grid.innerHTML = '<div class="empty-state"><div class="ico">⏳</div><div class="msg">Cargando impulsadoras...</div></div>';
+
+  let filasHoy;
+  try {
+    const [d, m] = await Promise.all([impGet('/impulsos'), impGet(`/impulsos/marcaciones?desde=${hoy}&hasta=${hoy}`)]);
+    if (seq !== hoyRenderSeq) return;
+    imp.campanias = d.campanias || []; imp.personas = d.personas || []; imp.cargado = true;
+    filasHoy = (m.data || []).filter(r => r.fecha === hoy);
+  } catch (e) {
+    if (seq !== hoyRenderSeq) return;
+    stats.innerHTML = '';
+    grid.innerHTML = `<div class="empty-state"><div class="ico">⚠️</div><div class="msg">No se pudieron traer las impulsadoras: ${impEsc(e.message)}</div></div>`;
+    return;
+  }
+
+  const q = (document.getElementById('hoySearch').value || '').trim().toLowerCase();
+  const lista = impImpulsadoras().filter(x => x.activa && (!q || x.nombre.toLowerCase().includes(q) || x.ci.includes(q)));
+  let presentes = 0, ausentes = 0, sinRegistrar = 0;
+  hoyImpTarjetas = [];
+  const foto = url => url ? `<img class="hoy-photo" src="${impEsc(url)}" onclick="event.stopPropagation();window.open('${impEsc(url)}','_blank')">` : '';
+  const cards = lista.map(x => {
+    const suyas = filasHoy.filter(r => String(r.ci) === x.ci);
+    const r = suyas.find(r => r.horaEntrada) || suyas.find(r => r.estado) || {};
+    const est = impEst(r);
+    if (est === 'PRESENTE') presentes++; else if (est === 'AUSENTE') ausentes++; else if (!est) sinRegistrar++;
+    const k = hoyImpTarjetas.push(x.ci) - 1;
+    const horas = impHoras(r.horaEntrada, r.horaSalida);
+    return `
+      <div class="hoy-card" style="cursor:pointer" onclick="openHoyImpDia(${k})">
+        <div class="hoy-card-hdr">
+          <div class="hoy-avatar">${initials(x.nombre)}</div>
+          <div class="hoy-name">${impEsc(formatName(x.nombre))}</div>
+          <div class="p-type-badge p-type-impulso">Impulso</div>
+        </div>
+        <div class="hoy-body">
+          ${est ? `
+            <div class="hoy-photos">${foto(r.fotoEntrada) || (r.fotoManual ? '' : '<div class="hoy-photo-empty">📷</div>')}${foto(r.fotoSalida)}${foto(r.fotoManual)}</div>
+            <div class="hoy-info">
+              <div class="hoy-status s-${impEsc(est)}">${STATUS_LABELS[est] || impEsc(est)}</div>
+              ${r.horaEntrada ? `<div class="hoy-horas">🟢 ${impEsc(r.horaEntrada)}${r.horaSalida ? ' 🔴 ' + impEsc(r.horaSalida) : ''}${horas ? ' · ' + horas : ''}</div>` : ''}
+              ${r.observacion ? `<div class="hoy-horas" style="color:var(--gray)">${impEsc(r.observacion.slice(0, 40))}</div>` : ''}
+            </div>` : `<div class="hoy-sin">Sin registrar hoy</div>`}
+        </div>
+      </div>`;
+  }).join('');
+
+  stats.innerHTML = `
+    <div class="stat-card green"><div class="stat-num">${presentes}</div><div class="stat-lbl">Presentes</div></div>
+    <div class="stat-card red"><div class="stat-num">${ausentes}</div><div class="stat-lbl">Ausentes</div></div>
+    <div class="stat-card"><div class="stat-num">${sinRegistrar}</div><div class="stat-lbl">Sin registrar</div></div>
+    <div class="stat-card gold"><div class="stat-num">${lista.length}</div><div class="stat-lbl">Total impulsadoras</div></div>
+  `;
+  grid.innerHTML = cards || `<div class="empty-state" style="grid-column:1/-1"><div class="ico">⚡</div><div class="msg">${
+    q ? 'Sin resultados para la búsqueda.' : 'No hay impulsadoras activas. Agregalas en Nómina → ⚡ Impulsadoras.'}</div></div>`;
+}
+
+function openHoyImpDia(k) {
+  // Igual que en promotores: tocar la tarjeta lleva a la ficha de la persona
+  const ci = hoyImpTarjetas[k];
+  if (!ci) return;
+  switchTab('impulsos');
+  impSelect(ci);
+}
+
+
 // ══════════════════════════════════════════════
 // NÓMINA — render for person
 // ══════════════════════════════════════════════
@@ -1128,10 +1318,14 @@ async function renderNominaForPerson(pid) {
         <div class="ph-name">${formatName(p.name)}</div>
         <div class="ph-role">${p.role} · CI ${p.ci||'—'}</div>
         <div class="p-type-badge ${typeClass}" style="margin-top:.2rem">${typeLbl}</div>
+        ${p.inactive ? `<div class="p-type-badge" style="margin-top:.2rem;margin-left:.25rem;display:inline-block;background:var(--red-l, #fde8e8);color:var(--red)">De baja</div>` : ''}
       </div>
       <div class="ph-actions">
         <select class="month-select" id="nominaMonth" onchange="currentYm=this.value;renderNominaForPerson('${pid}')"></select>
         <button class="btn-action secondary" onclick="openEditPerson('${pid}')">✏️ Editar</button>
+        ${p.inactive
+          ? `<button class="btn-action" style="background:var(--green)" onclick="setPersonaActiva('${pid}', true)">✅ Dar de alta</button>`
+          : `<button class="btn-action danger" onclick="setPersonaActiva('${pid}', false)">⛔ Dar de baja</button>`}
         ${p.type !== 'oficina' ? `<button class="btn-action secondary" onclick="openRecibo('${pid}')">📎 Recibo</button>` : ''}
         ${p.type !== 'oficina' ? `<button class="btn-action danger" onclick="generatePDF('${pid}')">⬇ PDF</button>` : ''}
         ${p.type !== 'oficina' ? `<button class="btn-action secondary" onclick="subirFotosADrive('${pid}')">📸 Fotos a Drive</button>` : ''}
@@ -1446,6 +1640,21 @@ async function savePerson() {
   showToast('Persona guardada','success');
 }
 
+// Activar / inactivar desde el perfil (03/12/2026). Inactivo = sale de Hoy,
+// del filtro "Activos" y de los reportes; su historial no se borra. El dato
+// queda guardado en este navegador, como el resto de la nomina del panel.
+async function setPersonaActiva(pid, activa) {
+  const p = persons.find(x => x.id === pid);
+  if (!p) return;
+  if (!activa && !confirm('¿Dar de baja a ' + formatName(p.name) + '? Deja de aparecer en Hoy y en los reportes. Su historial no se borra y se puede volver a dar de alta.')) return;
+  p.inactive = !activa;
+  await dbPut('persons', p);
+  renderSidebar();
+  populateHheePersons();
+  renderNominaForPerson(pid);
+  showToast(activa ? 'Dado de alta' : 'Dado de baja', 'success');
+}
+
 // ══════════════════════════════════════════════
 // IMPULSOS
 // ══════════════════════════════════════════════
@@ -1539,66 +1748,356 @@ async function deleteCampania(id) {
   } catch(e) { showToast(e.message,'error'); }
 }
 
-async function renderImpulsos(recargar = true) {
-  const el = document.getElementById('impulsosContent');
-  if (recargar || !imp.cargado) {
-    if (!imp.cargado) el.innerHTML = '<div class="empty-state"><div class="ico">⏳</div><div class="msg">Cargando campañas...</div></div>';
-    try {
-      const [d, m] = await Promise.all([impGet('/impulsos'), impGet('/impulsos/marcaciones')]);
-      imp.campanias = d.campanias; imp.personas = d.personas; imp.cargado = true;
-      imp.conteo = {}; imp.filas = {};
-      m.data.forEach(r => {
-        imp.filas[r.campaniaId] = (imp.filas[r.campaniaId] || 0) + 1;
-        if (r.horaEntrada) imp.conteo[r.campaniaId] = (imp.conteo[r.campaniaId] || 0) + 1;
-      });
-    } catch(e) {
-      el.innerHTML = `<div class="empty-state"><div class="ico">⚠️</div><div class="msg">No se pudieron traer las campañas: ${impEsc(e.message)}</div></div>`;
-      return;
-    }
+// ══════════════════════════════════════════════
+// IMPULSADORAS — registro como el de promotores (03/12/2026)
+// ══════════════════════════════════════════════
+// A las impulsadoras se les paga por dia trabajado, no por campaña. El
+// servidor (worker + planilla) todavia agrupa a las impulsadoras en
+// "campañas", asi que el panel usa dos campañas fijas que nunca se muestran:
+//   · "Impulsadoras" (activa): el registro. Quien esta aca marca en la app.
+//   · "Impulsadoras de baja" (finalizada): dar de baja = pasarla aca, asi la
+//     app ya no la muestra pero el panel la sigue listando en "De baja".
+// Las campañas viejas solo se leen para mostrar su historial de marcaciones.
+const IMP_FIJA = { nombre: 'Impulsadoras', activa: true };
+const IMP_BAJA = { nombre: 'Impulsadoras de baja', activa: false };
+const IMP_DESDE = '2026-01-01', IMP_HASTA = '2099-12-31';
+
+let impSelCi = null, impYm = null, impSideFiltro = 'activas', impPersSeq = 0;
+let impCalEntradas = [];
+const impMesCache = {};
+
+const impYmDe = f => f.slice(0, 7);
+const impContenedor = def => imp.campanias.find(c => c.nombre === def.nombre && c.hasta === IMP_HASTA);
+
+async function impCargar() {
+  const d = await impGet('/impulsos');
+  imp.campanias = d.campanias || []; imp.personas = d.personas || []; imp.cargado = true;
+}
+
+// Devuelve el id de la campaña fija (la crea en la planilla la primera vez)
+async function impContenedorId(def) {
+  let c = impContenedor(def);
+  if (!c) {
+    await impPost('/impulsos/campania', { accion: 'guardar', campania: { nombre: def.nombre, cliente: 'HONOR', desde: IMP_DESDE, hasta: IMP_HASTA, activa: def.activa } });
+    await impCargar();
+    c = impContenedor(def);
+    if (!c) throw new Error('No se pudo crear el registro de impulsadoras');
   }
-  const verFin = document.getElementById('impVerFinalizadas').checked;
-  const lista = imp.campanias
-    .filter(c => verFin || impEstado(c).lbl === 'Activa hoy' || impEstado(c).lbl === 'Programada')
-    .sort((a, b) => (b.desde || '').localeCompare(a.desde || ''));
-  const locales = (await dbGetAll('campanias')) || [];
-  const avisoLocal = locales.length ? `<div class="impulso-banner">💾 Hay ${locales.length} campaña(s) vieja(s) guardada(s) solo en esta computadora.
-      <button class="btn-action secondary" style="margin-left:auto" onclick="subirCampaniasLocales()">Pasarlas a la planilla</button></div>` : '';
-  if (!lista.length) {
-    el.innerHTML = avisoLocal + `<div class="empty-state"><div class="ico">⚡</div><div class="msg">${imp.campanias.length ? 'No hay campañas activas. Marcá "Ver finalizadas" para ver las anteriores.' : 'No hay campañas de impulso. Creá la primera.'}</div></div>`;
+  return c.id;
+}
+
+async function renderImpulsos() {
+  try { await impCargar(); }
+  catch (e) {
+    document.getElementById('impPersonList').innerHTML = `<div style="padding:1rem;font-size:.75rem;color:var(--red);text-align:center">No se pudieron traer las impulsadoras: ${impEsc(e.message)}</div>`;
     return;
   }
-  el.innerHTML = avisoLocal + lista.map(c => {
-    const est = impEstado(c);
-    const pers = imp.personas.filter(p => p.campaniaId === c.id).sort((a, b) => a.nombre.localeCompare(b.nombre));
-    const dias = imp.conteo[c.id] || 0;
-    return `
-    <div class="cierre-section" style="margin-bottom:.75rem">
-      <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:.75rem;flex-wrap:wrap;margin-bottom:.5rem">
-        <div>
-          <div style="font-size:.9rem;font-weight:700">${impEsc(c.nombre)}
-            <span style="font-size:.65rem;font-weight:700;padding:.15rem .45rem;border-radius:5px;margin-left:.35rem;background:${est.bg};color:${est.col}">${est.lbl}</span></div>
-          <div style="font-size:.72rem;color:var(--gray)">${c.cliente ? impEsc(c.cliente) + ' · ' : ''}${impFecha(c.desde)} al ${impFecha(c.hasta)} · ${pers.length} persona(s) · ${dias} jornada(s) marcada(s)</div>
-        </div>
-        <div style="display:flex;gap:.4rem;flex-wrap:wrap">
-          <button class="btn-action gold" onclick="openImpMarcaciones('${c.id}')">📷 Marcaciones</button>
-          <button class="btn-action secondary" onclick="openImpPersonas('${c.id}')">+ Personas</button>
-          <button class="btn-action secondary" onclick="openAddCampania('${c.id}')">Editar</button>
-          <button class="btn-action secondary" onclick="toggleCampania('${c.id}')">${c.activa ? 'Finalizar' : 'Reactivar'}</button>
-          ${imp.filas[c.id] ? '' : `<button class="btn-action danger" onclick="deleteCampania('${c.id}')">Eliminar</button>`}
-        </div>
-      </div>
-      <div style="display:flex;flex-wrap:wrap;gap:.3rem">
-        ${pers.map(p => `
-          <div style="display:flex;align-items:center;gap:.4rem;padding:.3rem .5rem;background:var(--gray-ll);border-radius:6px;font-size:.75rem">
-            <span style="font-weight:600">${impEsc(p.nombre)}</span>
-            <span style="color:var(--gray)">${impEsc(p.ci)}</span>
-            <button onclick="quitarImpPersona('${c.id}','${p.ci}')" title="Quitar de la campaña" style="background:none;border:none;color:var(--red);cursor:pointer;font-size:.75rem">✕</button>
-          </div>`).join('')}
-        ${!pers.length ? '<div style="font-size:.72rem;color:var(--gray);padding:.25rem">Sin personas cargadas. Tocá "+ Personas".</div>' : ''}
-      </div>
-    </div>`;
-  }).join('');
+  renderImpSidebar();
+  if (impSelCi) renderImpPersona(); else impVerCampanias();
 }
+
+// Lista unica por cedula. Activa = esta en el registro (o en una campaña vieja
+// todavia vigente hoy); el resto figura como De baja.
+function impImpulsadoras() {
+  const fija = impContenedor(IMP_FIJA);
+  const por = {};
+  imp.personas.forEach(p => {
+    const ci = String(p.ci);
+    const x = por[ci] = por[ci] || { ci, nombre: p.nombre, activa: false };
+    const c = imp.campanias.find(c => c.id === p.campaniaId);
+    if (!c) return;
+    if (fija && c.id === fija.id) { x.activa = true; x.nombre = p.nombre; }
+    else if (c.nombre !== IMP_BAJA.nombre && impEstado(c).lbl === 'Activa hoy') x.activa = true;
+  });
+  return Object.values(por).sort((a, b) => a.nombre.localeCompare(b.nombre));
+}
+
+async function impMes(ym) {
+  if (impMesCache[ym]) return impMesCache[ym];
+  const [y, m] = ym.split('-').map(Number);
+  const ult = String(new Date(y, m, 0).getDate()).padStart(2, '0');
+  const d = await impGet(`/impulsos/marcaciones?desde=${ym}-01&hasta=${ym}-${ult}`);
+  return impMesCache[ym] = d.data || [];
+}
+
+const impEst = r => r.estado || (r.horaEntrada ? 'PRESENTE' : '');
+
+// Los botones Recibo, PDF, Fotos a Drive y PPT de la nomina sirven tambien
+// para impulsadoras: se les pasa pid = 'IMP_' + cedula y estas funciones
+// traen a la persona y su dia desde las marcaciones de impulso.
+const esImpPid = pid => String(pid).startsWith('IMP_');
+function nominaPersona(pid) {
+  if (!esImpPid(pid)) return persons.find(x => x.id === pid);
+  const ci = pid.slice(4);
+  const x = impImpulsadoras().find(p => p.ci === ci);
+  return x ? { id: pid, name: x.nombre, role: 'IMPULSADORA', ci, type: 'impulso' } : null;
+}
+const nominaYm = pid => esImpPid(pid) ? (impYm || impYmDe(impHoy())) : currentYm;
+async function nominaRec(pid, date) {
+  if (!esImpPid(pid)) return dbGet('days', pid + '_' + date);
+  const ci = pid.slice(4);
+  const suyas = (await impMes(impYmDe(date))).filter(r => String(r.ci) === ci && r.fecha === date);
+  if (!suyas.length) return null;
+  const r = suyas.find(r => r.horaEntrada) || suyas.find(r => r.estado) || suyas[0];
+  return { status: impEst(r) || null, fotoEntrada: r.fotoEntrada || null, fotoSalida: r.fotoSalida || null,
+           photoData: r.fotoManual || null, horaEntrada: r.horaEntrada || '', horaSalida: r.horaSalida || '', obs: r.observacion || '' };
+}
+
+// Dias trabajados en el mes = dias distintos con estado Presente
+function impDiasTrabajados(ci, ym) {
+  const filas = impMesCache[ym];
+  if (!filas) return null;
+  return new Set(filas.filter(r => String(r.ci) === ci && impEst(r) === 'PRESENTE').map(r => r.fecha)).size;
+}
+
+function setImpSideFiltro(f) {
+  impSideFiltro = f;
+  document.querySelectorAll('#impChips .imp-chip').forEach(c => c.classList.toggle('active', c.dataset.f === f));
+  renderImpSidebar();
+}
+
+function renderImpSidebar() {
+  const q = (document.getElementById('impSideSearch').value || '').trim().toLowerCase();
+  const ym = impYm || impYmDe(impHoy());
+  const lista = impImpulsadoras().filter(x =>
+    (!q || x.nombre.toLowerCase().includes(q) || x.ci.includes(q)) &&
+    (impSideFiltro === 'todas' || (impSideFiltro === 'activas') === x.activa));
+  document.getElementById('impPersonList').innerHTML = lista.length ? lista.map(x => {
+    const dias = impDiasTrabajados(x.ci, ym);
+    return `<div class="person-item${x.ci === impSelCi ? ' active' : ''}" onclick="impSelect('${impEsc(x.ci)}')">
+      <div class="p-avatar">${initials(x.nombre)}</div>
+      <div class="p-info">
+        <div class="p-name">${impEsc(formatName(x.nombre))}</div>
+        <div class="p-role">${x.activa ? '⚡ Impulsadora' : '⛔ De baja'} · CI ${impEsc(x.ci)}</div>
+      </div>
+      ${dias ? `<div class="p-cov" title="Días trabajados en el mes">${dias} d</div>` : ''}
+    </div>`;
+  }).join('') : `<div style="padding:1rem;font-size:.75rem;color:var(--gray);text-align:center">${imp.personas.length ? 'Sin resultados' : 'Todavía no hay impulsadoras. Agregá la primera abajo.'}</div>`;
+}
+
+function impSelect(ci) {
+  impSelCi = String(ci);
+  impYm = impYmDe(impHoy());
+  renderImpSidebar();
+  renderImpPersona();
+}
+
+// Sin nadie elegido: mensaje para elegir una persona (como en Nómina)
+function impVerCampanias() {
+  impSelCi = null;
+  document.getElementById('impPersonView').style.display = 'none';
+  document.getElementById('impCampView').style.display = '';
+  if (imp.cargado) renderImpSidebar();
+}
+
+async function renderImpPersona() {
+  const x = impImpulsadoras().find(p => p.ci === impSelCi);
+  if (!x) { impVerCampanias(); return; }
+  const seq = ++impPersSeq;
+  document.getElementById('impCampView').style.display = 'none';
+  document.getElementById('impPersonView').style.display = '';
+  const ym = impYm;
+  const cal = document.getElementById('impPersonCal');
+  const pintarHdr = () => {
+    const dias = impDiasTrabajados(x.ci, ym);
+    document.getElementById('impPersonHdr').innerHTML = `
+      <div class="person-hdr">
+        <div class="ph-avatar">${initials(x.nombre)}</div>
+        <div>
+          <div class="ph-name">${impEsc(formatName(x.nombre))}</div>
+          <div class="ph-role">Impulsadora · CI ${impEsc(x.ci)}</div>
+          <div class="p-type-badge p-type-impulso" style="margin-top:.2rem;display:inline-block">⚡ Impulso</div>
+          ${x.activa ? '' : `<div class="p-type-badge" style="margin-top:.2rem;margin-left:.25rem;display:inline-block;background:#fde8e8;color:var(--red)">De baja</div>`}
+        </div>
+        <div class="ph-actions">
+          <select class="month-select" id="impMonth" onchange="impYm=this.value;renderImpPersona()"></select>
+          <button class="btn-action secondary" onclick="openEditImpulsadora('${impEsc(x.ci)}')">✏️ Editar</button>
+          ${x.activa
+            ? `<button class="btn-action danger" onclick="impDarDeBaja('${impEsc(x.ci)}')">⛔ Dar de baja</button>`
+            : `<button class="btn-action" style="background:var(--green)" onclick="impDarDeAlta('${impEsc(x.ci)}')">✅ Dar de alta</button>`}
+          <button class="btn-action secondary" onclick="openRecibo('IMP_${impEsc(x.ci)}')">📎 Recibo</button>
+          <button class="btn-action danger" onclick="generatePDF('IMP_${impEsc(x.ci)}')">⬇ PDF</button>
+          <button class="btn-action secondary" onclick="subirFotosADrive('IMP_${impEsc(x.ci)}')">📸 Fotos a Drive</button>
+          <button class="btn-action secondary" onclick="generarPPT('IMP_${impEsc(x.ci)}')">📊 PPT a Drive</button>
+          <div class="ph-cov">
+            <div class="ph-cov-pct">${dias !== null ? dias : '—'}</div>
+            <div class="ph-cov-lbl">Días trabajados</div>
+          </div>
+        </div>
+      </div>`;
+    const sel = document.getElementById('impMonth');
+    const MONTHS = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Setiembre','Octubre','Noviembre','Diciembre'];
+    const year = new Date().getFullYear();
+    for (let y = year - 2; y <= year; y++) for (let m = 0; m < 12; m++) {
+      const v = y + '-' + String(m + 1).padStart(2, '0');
+      sel.add(new Option(MONTHS[m] + ' ' + y, v, false, v === ym));
+    }
+  };
+  pintarHdr();
+  if (!impMesCache[ym]) cal.innerHTML = '<div class="empty-state"><div class="ico">⏳</div><div class="msg">Cargando marcaciones...</div></div>';
+  let filas;
+  try { filas = await impMes(ym); }
+  catch (e) {
+    if (seq !== impPersSeq) return;
+    cal.innerHTML = `<div class="empty-state"><div class="ico">⚠️</div><div class="msg">No se pudieron traer las marcaciones: ${impEsc(e.message)}</div></div>`;
+    return;
+  }
+  if (seq !== impPersSeq) return;
+  pintarHdr();
+  renderImpSidebar();   // ya con los dias trabajados del mes
+
+  const suyas = filas.filter(r => String(r.ci) === x.ci);
+  const fija = impContenedor(IMP_FIJA);
+  const [y, m] = ym.split('-');
+  const DOW = ['DOM','LUN','MAR','MIÉ','JUE','VIE','SÁB'];
+  const hoy = impHoy();
+  const foto = (u, t) => u ? `<img class="day-photo-thumb" src="${impEsc(u)}" title="${t}">` : '';
+  impCalEntradas = [];
+  let html = '';
+  for (const week of getWeeks(getDaysInMonth(ym))) {
+    const vd = week.days.filter(Boolean);
+    if (!vd.length) continue;
+    html += `<div class="week-block">
+      <div class="week-label"><span>SEMANA ${week.num}</span><span>${vd[0].date.slice(8)}/${m}/${y} — ${vd[vd.length - 1].date.slice(8)}/${m}/${y}</span></div>
+      <div class="days-grid">`;
+    for (let i = 0; i < 7; i++) {
+      const d = week.days[i];
+      if (!d) { html += `<div class="day-card" style="opacity:.2;cursor:default"></div>`; continue; }
+      // Lo del dia: sus marcaciones (de cualquier campaña); si no hay, un dia vacio del registro
+      let ents = suyas.filter(r => r.fecha === d.date);
+      if (!ents.length) ents = [{ fecha: d.date, ci: x.ci, nombre: x.nombre, campaniaId: fija ? fija.id : null }];
+      const k0 = impCalEntradas.length;
+      ents.forEach(r => impCalEntradas.push(r));
+      const cls = (d.date > hoy ? ' future' : '') + (d.date === hoy ? ' today' : '');
+      html += `<div class="day-card${cls}" onclick="impAbrirDiaCal(${k0})">
+        <div class="day-hdr"><div class="day-dow">${DOW[i]}</div><div class="day-num">${d.dayNum}</div></div>
+        <div class="day-body">`;
+      ents.forEach((r, j) => {
+        const est = impEst(r);
+        const fotos = foto(r.fotoEntrada, 'Entrada ' + (r.horaEntrada || '')) + foto(r.fotoSalida, 'Salida ' + (r.horaSalida || '')) + foto(r.fotoManual, 'Foto manual');
+        html += `<div class="imp-dia-ent"${ents.length > 1 ? ` onclick="event.stopPropagation();impAbrirDiaCal(${k0 + j})"` : ''}>
+          <div class="day-photos">${fotos || '<div class="day-photo-empty" title="Sin foto entrada">E</div><div class="day-photo-empty" title="Sin foto salida">S</div>'}</div>
+          ${est ? `<div class="day-status s-${impEsc(est)}">${STATUS_LABELS[est] || impEsc(est)}</div>` : `<div class="day-empty">Sin registrar</div>`}
+          ${r.horaEntrada ? `<div class="day-hora">🟢${impEsc(r.horaEntrada)}${r.horaSalida ? ' 🔴' + impEsc(r.horaSalida) : ''}</div>` : ''}
+          ${r.observacion ? `<div class="day-obs-text">${impEsc(r.observacion.slice(0, 20))}</div>` : ''}
+        </div>`;
+      });
+      html += `</div></div>`;
+    }
+    html += `</div></div>`;
+  }
+  cal.innerHTML = html;
+}
+
+async function impAbrirDiaCal(k) {
+  const r = impCalEntradas[k];
+  if (!r) return;
+  try {
+    if (!r.campaniaId) r.campaniaId = await impContenedorId(IMP_FIJA);
+  } catch (e) { showToast('No se pudo abrir el día: ' + e.message, 'error'); return; }
+  const camp = imp.campanias.find(c => c.id === r.campaniaId) || { id: r.campaniaId, nombre: IMP_FIJA.nombre };
+  impMarc = { camp, filas: [], tarjetas: [r], origen: 'cal' };
+  openImpDia(0);
+}
+
+// ── Dar de baja / de alta (queda guardado en la planilla, se ve en todas las computadoras)
+async function impDarDeBaja(ci) {
+  const x = impImpulsadoras().find(p => p.ci === ci);
+  if (!x || !confirm('¿Dar de baja a ' + formatName(x.nombre) + '? Ya no va a poder marcar en la app. Sus días trabajados no se borran y se puede volver a dar de alta.')) return;
+  try {
+    const bajaId = await impContenedorId(IMP_BAJA);
+    await impPost('/impulsos/personas', { accion: 'agregar', campaniaId: bajaId, personas: [{ ci, nombre: x.nombre }] });
+    // Sale del registro y de cualquier campaña vieja todavia vigente
+    const sacar = imp.personas.filter(p => String(p.ci) === ci && p.campaniaId !== bajaId).map(p => p.campaniaId)
+      .filter(id => { const c = imp.campanias.find(c => c.id === id); return c && (c.nombre === IMP_FIJA.nombre || impEstado(c).lbl === 'Activa hoy'); });
+    for (const id of sacar) await impPost('/impulsos/personas', { accion: 'quitar', campaniaId: id, ci });
+    showToast('Dada de baja', 'success');
+  } catch (e) { showToast('No se pudo dar de baja: ' + e.message, 'error'); }
+  await renderImpulsos();
+}
+
+async function impDarDeAlta(ci, nombre) {
+  const x = impImpulsadoras().find(p => p.ci === ci);
+  nombre = nombre || (x && x.nombre);
+  try {
+    const fijaId = await impContenedorId(IMP_FIJA);
+    await impPost('/impulsos/personas', { accion: 'agregar', campaniaId: fijaId, personas: [{ ci, nombre }] });
+    const baja = impContenedor(IMP_BAJA);
+    if (baja && imp.personas.some(p => String(p.ci) === ci && p.campaniaId === baja.id))
+      await impPost('/impulsos/personas', { accion: 'quitar', campaniaId: baja.id, ci });
+    showToast('Dada de alta', 'success');
+  } catch (e) { showToast('No se pudo dar de alta: ' + e.message, 'error'); }
+  await renderImpulsos();
+}
+
+// ── Agregar impulsadora: crea el perfil en el registro (sin campañas)
+let impEditCi = null;   // cedula de la impulsadora que se esta editando (null = alta nueva)
+function openNuevaImpulsadora() {
+  impEditCi = null;
+  document.getElementById('impNuevaTitulo').textContent = 'Agregar impulsadora';
+  document.getElementById('impNuevaSaveBtn').textContent = 'Crear perfil';
+  document.getElementById('impNuevaNombre').value = '';
+  document.getElementById('impNuevaCi').value = '';
+  document.getElementById('impNuevaOverlay').classList.add('open');
+  setTimeout(() => document.getElementById('impNuevaNombre').focus(), 50);
+}
+function openEditImpulsadora(ci) {
+  const x = impImpulsadoras().find(p => p.ci === ci);
+  if (!x) return;
+  impEditCi = ci;
+  document.getElementById('impNuevaTitulo').textContent = 'Editar impulsadora';
+  document.getElementById('impNuevaSaveBtn').textContent = 'Guardar';
+  document.getElementById('impNuevaNombre').value = x.nombre;
+  document.getElementById('impNuevaCi').value = x.ci;
+  document.getElementById('impNuevaOverlay').classList.add('open');
+}
+function closeNuevaImpulsadora() { document.getElementById('impNuevaOverlay').classList.remove('open'); }
+
+// Editar = reemplazar sus datos en el registro (o en "de baja"): se saca la
+// fila vieja y se agrega la nueva. Si cambia la cedula, lo ya marcado queda
+// con la cedula anterior.
+async function guardarEdicionImpulsadora(nombre, ci) {
+  const viejo = impEditCi;
+  const conts = [impContenedor(IMP_FIJA), impContenedor(IMP_BAJA)].filter(Boolean).map(c => c.id);
+  const donde = imp.personas.filter(p => String(p.ci) === viejo && conts.includes(p.campaniaId)).map(p => p.campaniaId);
+  if (!donde.length) { showToast('Primero dala de alta para poder editarla', 'error'); return false; }
+  if (ci !== viejo) {
+    if (impImpulsadoras().some(p => p.ci === ci)) { showToast('Esa cédula ya es de otra impulsadora', 'error'); return false; }
+    if (!confirm('¿Cambiar la cédula de ' + viejo + ' a ' + ci + '? Los días ya marcados quedan con la cédula anterior.')) return false;
+  }
+  try {
+    for (const id of donde) {
+      await impPost('/impulsos/personas', { accion: 'quitar', campaniaId: id, ci: viejo });
+      await impPost('/impulsos/personas', { accion: 'agregar', campaniaId: id, personas: [{ ci, nombre }] });
+    }
+    showToast('Datos guardados', 'success');
+  } catch (e) { showToast('No se pudo guardar: ' + e.message, 'error'); }
+  await renderImpulsos();
+  return true;
+}
+
+async function saveNuevaImpulsadora() {
+  const nombre = document.getElementById('impNuevaNombre').value.replace(/\s+/g, ' ').trim().toUpperCase();
+  const ci = document.getElementById('impNuevaCi').value.replace(/\D/g, '');
+  if (nombre.length < 3) { showToast('Escribí el nombre completo', 'error'); return; }
+  if (ci.length < 5) { showToast('Revisá la cédula (solo números)', 'error'); return; }
+  if (impEditCi) {
+    const btnE = document.getElementById('impNuevaSaveBtn'); btnE.disabled = true;
+    const ok = await guardarEdicionImpulsadora(nombre, ci);
+    btnE.disabled = false;
+    if (ok) { closeNuevaImpulsadora(); impSelect(ci); }
+    return;
+  }
+  const ya = impImpulsadoras().find(p => p.ci === ci);
+  if (ya && ya.activa) { showToast('Esa cédula ya está registrada: ' + formatName(ya.nombre), 'error'); return; }
+  if (persons.some(p => String(p.ci || '') === ci)) { showToast('Esa cédula es de un promotor de la nómina', 'error'); return; }
+  const btn = document.getElementById('impNuevaSaveBtn'); btn.disabled = true;
+  closeNuevaImpulsadora();
+  await impDarDeAlta(ci, nombre);   // si estaba de baja, vuelve a estar activa
+  btn.disabled = false;
+  impSelect(ci);
+}
+
 
 // ── Personas de la campaña
 let impPersCamp = null;
@@ -1803,6 +2302,12 @@ async function impGuardarDia(body, msg) {
     await impPost('/impulsos/estado', { campaniaId: r.campaniaId || impMarc.camp.id, ci: r.ci, fecha: r.fecha, ...body });
     closeDayModal();
     showToast(msg, 'success');
+    if (currentTab === 'hoy') { renderHoy(); return; }
+    if (impMarc.origen === 'cal') {
+      delete impMesCache[impYmDe(r.fecha)];
+      renderImpPersona();
+      return;
+    }
     cargarImpMarcaciones();
     renderImpulsos();
   } catch (e) { showToast('No se pudo guardar: ' + e.message, 'error'); }
@@ -1820,8 +2325,8 @@ function clearImpDia() {
 // ── PDF con fotos (mismo estilo que el reporte fotografico de los fijos)
 // Una hoja por persona cada 7 dias trabajados: foto de entrada y de salida,
 // estado, horas y observacion de cada dia.
-const IMP_ST_BG = {PRESENTE:'#d4f5e2',AUSENTE:'#fde8e8',LIBRE:'#dbeafe',REPOSO:'#fef3c7',JUSTIFICADO:'#ede9fe',FERIADO:'#ede9fe',VACACIONES:'#cffafe',MATERNIDAD:'#fce7f3',PERMISO:'#fef3c7',CAP:'#dbeafe',RENUNCIA:'#f3f4f6'};
-const IMP_ST_TC = {PRESENTE:'#1a7a42',AUSENTE:'#b71c1c',LIBRE:'#1e40af',REPOSO:'#92400e',JUSTIFICADO:'#5b21b6',FERIADO:'#4a1d96',VACACIONES:'#0e7490',MATERNIDAD:'#be185d',PERMISO:'#92400e',CAP:'#1e3a8a',RENUNCIA:'#6b7280'};
+const IMP_ST_BG = {PRESENTE:'#d4f5e2',AUSENTE:'#fde8e8',LIBRE:'#dbeafe',REPOSO:'#fef3c7',JUSTIFICADO:'#ede9fe',FERIADO:'#ede9fe',VACACIONES:'#cffafe',MATERNIDAD:'#fce7f3',PERMISO:'#fef3c7',CAP:'#dbeafe',RENUNCIA:'#f3f4f6',DESPIDO:'#fee2e2'};
+const IMP_ST_TC = {PRESENTE:'#1a7a42',AUSENTE:'#b71c1c',LIBRE:'#1e40af',REPOSO:'#92400e',JUSTIFICADO:'#5b21b6',FERIADO:'#4a1d96',VACACIONES:'#0e7490',MATERNIDAD:'#be185d',PERMISO:'#92400e',CAP:'#1e3a8a',RENUNCIA:'#6b7280',DESPIDO:'#7f1d1d'};
 
 function impPersonasConFilas() {
   const por = {};
@@ -2208,9 +2713,9 @@ async function generateHheePDF() {
 // RECIBO
 // ══════════════════════════════════════════════
 function openRecibo(pid) {
-  reciboState = { personId:pid, photoData:null };
-  const p = persons.find(x=>x.id===pid);
-  document.getElementById('reciboTitle').textContent = 'Recibo · '+p.name.split(',')[0].trim()+' · '+getMonthLabel(currentYm);
+  reciboState = { personId:pid, photoData:null, ym: nominaYm(pid) };
+  const p = nominaPersona(pid);
+  document.getElementById('reciboTitle').textContent = 'Recibo · '+p.name.split(',')[0].trim()+' · '+getMonthLabel(reciboState.ym);
   document.getElementById('reciboPhotoZone').innerHTML = `<div class="photo-hint"><div class="ico">📷</div><div>Click para subir foto del recibo</div></div>`;
   document.getElementById('reciboOverlay').classList.add('open');
 }
@@ -2227,7 +2732,8 @@ function handleReciboPhoto(e) {
 }
 async function saveRecibo() {
   if (!reciboState.photoData) { showToast('Subí la foto primero','error'); return; }
-  await dbPut('receipts', { key:reciboState.personId+'_'+currentYm, personId:reciboState.personId, ym:currentYm, photoData:reciboState.photoData });
+  const rym = reciboState.ym || currentYm;
+  await dbPut('receipts', { key:reciboState.personId+'_'+rym, personId:reciboState.personId, ym:rym, photoData:reciboState.photoData });
   closeRecibo();
   showToast('Recibo guardado','success');
 }
@@ -2327,17 +2833,17 @@ async function crearCarpetasDrive() {
 // PDF NOMINA
 // ══════════════════════════════════════════════
 async function generatePDF(pid) {
-  const p = persons.find(x=>x.id===pid);
+  const p = nominaPersona(pid);
   if (!p) return;
-  const ym = currentYm;
+  const ym = nominaYm(pid);
   const days = getDaysInMonth(ym);
   const weeks = getWeeks(days);
   const [y,m] = ym.split('-');
   const MESES=['','Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Setiembre','Octubre','Noviembre','Diciembre'];
   const mesLbl = MESES[parseInt(m)].toUpperCase()+' '+y;
   const DOW_SHORT = ['DO','LU','MA','MI','JU','VI','SÁ'];
-  const STATUS_BG = {PRESENTE:'#d4f5e2',AUSENTE:'#fde8e8',LIBRE:'#dbeafe',REPOSO:'#fef3c7',JUSTIFICADO:'#ede9fe',FERIADO:'#ede9fe',VACACIONES:'#cffafe',MATERNIDAD:'#fce7f3',PERMISO:'#fef3c7',CAP:'#dbeafe',RENUNCIA:'#f3f4f6'};
-  const STATUS_TC = {PRESENTE:'#1a7a42',AUSENTE:'#b71c1c',LIBRE:'#1e40af',REPOSO:'#92400e',JUSTIFICADO:'#5b21b6',FERIADO:'#4a1d96',VACACIONES:'#0e7490',MATERNIDAD:'#be185d',PERMISO:'#92400e',CAP:'#1e3a8a',RENUNCIA:'#6b7280'};
+  const STATUS_BG = {PRESENTE:'#d4f5e2',AUSENTE:'#fde8e8',LIBRE:'#dbeafe',REPOSO:'#fef3c7',JUSTIFICADO:'#ede9fe',FERIADO:'#ede9fe',VACACIONES:'#cffafe',MATERNIDAD:'#fce7f3',PERMISO:'#fef3c7',CAP:'#dbeafe',RENUNCIA:'#f3f4f6',DESPIDO:'#fee2e2'};
+  const STATUS_TC = {PRESENTE:'#1a7a42',AUSENTE:'#b71c1c',LIBRE:'#1e40af',REPOSO:'#92400e',JUSTIFICADO:'#5b21b6',FERIADO:'#4a1d96',VACACIONES:'#0e7490',MATERNIDAD:'#be185d',PERMISO:'#92400e',CAP:'#1e3a8a',RENUNCIA:'#6b7280',DESPIDO:'#7f1d1d'};
   const now = new Date().toLocaleDateString('es-PY',{day:'2-digit',month:'2-digit',year:'numeric'});
   const primerNombre = p.name.split(',')[0].trim();
 
@@ -2346,7 +2852,7 @@ async function generatePDF(pid) {
   let summHtml = '';
   for (const d of days) {
     const dow = new Date(d.date+'T12:00:00').getDay();
-    const rec = await dbGet('days', p.id+'_'+d.date);
+    const rec = await nominaRec(pid, d.date);
     const st = rec?.status||'';
     const lbl = STATUS_LABELS[st]||'—';
     const bg = STATUS_BG[st]||'#f5f5f5';
@@ -2372,7 +2878,7 @@ async function generatePDF(pid) {
       const d = wk.days[di];
       if (!d) { dayCells += '<td style="border:1px solid #e0e3f0;padding:3px;width:14%;vertical-align:top"></td>'; continue; }
       const dow = new Date(d.date+'T12:00:00').getDay();
-      const rec = await dbGet('days', p.id+'_'+d.date);
+      const rec = await nominaRec(pid, d.date);
       const st = rec?.status||'';
       const lbl = STATUS_LABELS[st]||'Sin registrar';
       const bg = STATUS_BG[st]||'#fafafa';
@@ -2516,6 +3022,16 @@ async function subirHheeADrive() {
 // Busca (o crea) la carpeta de esta persona dentro de la carpeta del mes en Drive.
 // La comparten generarYSubirPDF, subirFotosADrive y generarPPT.
 async function obtenerCarpetaPersonaId(pid, ym) {
+  // Impulsadoras: se pide la carpeta con el mes del reporte (ym=AAAA-MM) para
+  // que el worker la arme como IMPULSOS / <año> / <Mes> / <persona> (pedido
+  // 03/12/2026). Un worker que todavia no conoce "ym" lo ignora y devuelve
+  // IMPULSOS / Impulsadoras / <persona>, como antes.
+  if (esImpPid(pid)) {
+    const campId = await impContenedorId(IMP_FIJA);
+    const carp = await impGet('/impulsos/carpeta?campania=' + encodeURIComponent(campId) + '&ci=' + encodeURIComponent(pid.slice(4)) + '&ym=' + encodeURIComponent(ym));
+    if (!carp.carpetaId) throw new Error('Sin carpeta de Drive para esta impulsadora');
+    return carp.carpetaId;
+  }
   const workerUrl = localStorage.getItem('workerUrl') || WORKER_URL;
   const res = await fetch(workerUrl + '/generar-reportes?key=' + GAS_SECRET + '&ym=' + ym + '&persona=' + pid);
   const data = await res.json();
@@ -2625,9 +3141,9 @@ async function generarYSubirPDF(htmlContent, mesLbl, ym, primerNombre, pid, nomb
 // Drive. Esto las descarga desde Imgur y las copia a la carpeta de la persona en Drive
 // con un nombre que identifica la fecha y el tipo, para no pisarlas entre si.
 async function subirFotosADrive(pid) {
-  const p = persons.find(x => x.id === pid);
+  const p = nominaPersona(pid);
   if (!p) return;
-  const ym = currentYm;
+  const ym = nominaYm(pid);
   const primerNombre = p.name.split(',')[0].trim();
   const days = getDaysInMonth(ym);
   const MESES = ['','ENERO','FEBRERO','MARZO','ABRIL','MAYO','JUNIO','JULIO','AGOSTO','SETIEMBRE','OCTUBRE','NOVIEMBRE','DICIEMBRE'];
@@ -2645,7 +3161,7 @@ async function subirFotosADrive(pid) {
 
   let subidas = 0, fallidas = 0, revisadas = 0;
   for (const d of days) {
-    const rec = await dbGet('days', pid + '_' + d.date);
+    const rec = await nominaRec(pid, d.date);
     if (!rec) continue;
     const fotos = [
       { url: rec.fotoEntrada, tipo: 'ENTRADA' },
@@ -2680,14 +3196,14 @@ async function subirFotosADrive(pid) {
 // de 7 fotos -- antes el PPT tenia un formato totalmente distinto (una
 // diapositiva por foto, fondo azul liso, sin la grilla ni los colores de
 // estado), asi que no quedaba consistente con el PDF.
-const STATUS_BG_PPT = {PRESENTE:'D4F5E2',AUSENTE:'FDE8E8',LIBRE:'DBEAFE',REPOSO:'FEF3C7',JUSTIFICADO:'EDE9FE',FERIADO:'EDE9FE',VACACIONES:'CFFAFE',MATERNIDAD:'FCE7F3',PERMISO:'FEF3C7',CAP:'DBEAFE',RENUNCIA:'F3F4F6'};
-const STATUS_TC_PPT = {PRESENTE:'1A7A42',AUSENTE:'B71C1C',LIBRE:'1E40AF',REPOSO:'92400E',JUSTIFICADO:'5B21B6',FERIADO:'4A1D96',VACACIONES:'0E7490',MATERNIDAD:'BE185D',PERMISO:'92400E',CAP:'1E3A8A',RENUNCIA:'6B7280'};
+const STATUS_BG_PPT = {PRESENTE:'D4F5E2',AUSENTE:'FDE8E8',LIBRE:'DBEAFE',REPOSO:'FEF3C7',JUSTIFICADO:'EDE9FE',FERIADO:'EDE9FE',VACACIONES:'CFFAFE',MATERNIDAD:'FCE7F3',PERMISO:'FEF3C7',CAP:'DBEAFE',RENUNCIA:'F3F4F6',DESPIDO:'FEE2E2'};
+const STATUS_TC_PPT = {PRESENTE:'1A7A42',AUSENTE:'B71C1C',LIBRE:'1E40AF',REPOSO:'92400E',JUSTIFICADO:'5B21B6',FERIADO:'4A1D96',VACACIONES:'0E7490',MATERNIDAD:'BE185D',PERMISO:'92400E',CAP:'1E3A8A',RENUNCIA:'6B7280',DESPIDO:'7F1D1D'};
 const DOW_SHORT_PPT = ['DO','LU','MA','MI','JU','VI','SÁ'];
 
 async function generarPPT(pid) {
-  const p = persons.find(x => x.id === pid);
+  const p = nominaPersona(pid);
   if (!p) return;
-  const ym = currentYm;
+  const ym = nominaYm(pid);
   const primerNombre = p.name.split(',')[0].trim();
   const days = getDaysInMonth(ym);
   const weeks = getWeeks(days);
@@ -2707,7 +3223,7 @@ async function generarPPT(pid) {
     // Traer todos los registros del mes una sola vez (se reusan en el
     // resumen y en cada semana en vez de volver a consultar IndexedDB).
     const recsByDate = {};
-    for (const d of days) recsByDate[d.date] = await dbGet('days', pid + '_' + d.date);
+    for (const d of days) recsByDate[d.date] = await nominaRec(pid, d.date);
 
     function agregarHeader(slide, tituloCentro, subCentro) {
       slide.addShape('rect', { x: 0, y: 0, w: W, h: 0.85, fill: { color: '1A1F3A' } });
@@ -2843,7 +3359,7 @@ async function doSync(url) {
 
     let changed = 0;
     for (const rec of data.data) {
-      const status = {PRESENTE:'PRESENTE',OK:'PRESENTE','DIA LIBRE':'LIBRE',AUSENTE:'AUSENTE',REPOSO:'REPOSO',FERIADO:'FERIADO',VACACIONES:'VACACIONES',MATERNIDAD:'MATERNIDAD',PERMISO:'PERMISO',CAP:'CAP',RENUNCIA:'RENUNCIA',JUSTIFICADO:'JUSTIFICADO'}[rec.estado] || rec.estado || 'PRESENTE';
+      const status = {PRESENTE:'PRESENTE',OK:'PRESENTE','DIA LIBRE':'LIBRE',AUSENTE:'AUSENTE',REPOSO:'REPOSO',FERIADO:'FERIADO',VACACIONES:'VACACIONES',MATERNIDAD:'MATERNIDAD',PERMISO:'PERMISO',CAP:'CAP',RENUNCIA:'RENUNCIA',DESPIDO:'DESPIDO',JUSTIFICADO:'JUSTIFICADO'}[rec.estado] || rec.estado || 'PRESENTE';
       const key = rec.personId+'_'+rec.fecha;
       const existing = await dbGet('days', key);
       if (!existing) {
@@ -2926,7 +3442,7 @@ async function runImport() {
     log.textContent += data.total+' registros encontrados\n';
     let imp=0, upd=0;
     for (const rec of data.data) {
-      const status = {PRESENTE:'PRESENTE',OK:'PRESENTE','DIA LIBRE':'LIBRE',AUSENTE:'AUSENTE',REPOSO:'REPOSO',FERIADO:'FERIADO',VACACIONES:'VACACIONES',MATERNIDAD:'MATERNIDAD',PERMISO:'PERMISO',CAP:'CAP',RENUNCIA:'RENUNCIA',JUSTIFICADO:'JUSTIFICADO'}[rec.estado]||rec.estado||'PRESENTE';
+      const status = {PRESENTE:'PRESENTE',OK:'PRESENTE','DIA LIBRE':'LIBRE',AUSENTE:'AUSENTE',REPOSO:'REPOSO',FERIADO:'FERIADO',VACACIONES:'VACACIONES',MATERNIDAD:'MATERNIDAD',PERMISO:'PERMISO',CAP:'CAP',RENUNCIA:'RENUNCIA',DESPIDO:'DESPIDO',JUSTIFICADO:'JUSTIFICADO'}[rec.estado]||rec.estado||'PRESENTE';
       const key = rec.personId+'_'+rec.fecha;
       const existing = await dbGet('days', key);
       if (!existing) {
