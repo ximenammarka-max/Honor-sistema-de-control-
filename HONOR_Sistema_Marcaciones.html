@@ -670,6 +670,21 @@ body{font-family:'DM Sans',sans-serif;background:var(--cream);color:var(--navy);
 </div>
 </div>
 
+<!-- Vista previa del reporte antes de guardarlo en Drive -->
+<div class="overlay" id="previaOverlay" onclick="cerrarVistaPrevia()">
+<div class="modal" style="width:min(1220px,96vw);max-height:95vh" onclick="event.stopPropagation()">
+  <button class="modal-close" onclick="cerrarVistaPrevia()">✕</button>
+  <div class="modal-title" id="previaTitulo">Vista previa</div>
+  <div style="font-size:.78rem;color:var(--gray);margin:-.35rem 0 .6rem">Así va a quedar el reporte. El PPT lleva lo mismo (resumen, semanas con fotos y recibo). Revisalo y, si está bien, guardalo en Drive.</div>
+  <div id="previaAviso" style="display:none;font-size:.78rem;background:#fef3c7;color:#92400e;border-radius:8px;padding:.5rem .75rem;margin-bottom:.6rem"></div>
+  <iframe id="previaFrame" style="width:100%;height:66vh;border:1.5px solid var(--gray-l);border-radius:8px;background:#e5e7eb"></iframe>
+  <div class="modal-actions">
+    <button class="btn-cancel" onclick="cerrarVistaPrevia()">Cancelar</button>
+    <button class="btn-save" id="previaGuardarBtn" onclick="guardarReporteDrive()">✅ Guardar PPT y PDF en Drive</button>
+  </div>
+</div>
+</div>
+
 <!-- Agregar impulsadora (crea el perfil dentro de una campaña) -->
 <div class="overlay" id="impNuevaOverlay" onclick="closeNuevaImpulsadora()">
 <div class="modal modal-sm" onclick="event.stopPropagation()">
@@ -1329,7 +1344,7 @@ async function renderNominaForPerson(pid) {
         ${p.type !== 'oficina' ? `<button class="btn-action secondary" onclick="openRecibo('${pid}')">📎 Recibo</button>` : ''}
         ${p.type !== 'oficina' ? `<button class="btn-action danger" onclick="generatePDF('${pid}')">⬇ PDF</button>` : ''}
         ${p.type !== 'oficina' ? `<button class="btn-action secondary" onclick="subirFotosADrive('${pid}')">📸 Fotos a Drive</button>` : ''}
-        ${p.type !== 'oficina' ? `<button class="btn-action secondary" onclick="generarPPT('${pid}')">📊 PPT a Drive</button>` : ''}
+        ${p.type !== 'oficina' ? `<button class="btn-action gold" onclick="abrirVistaPrevia('${pid}')">👁 Vista previa y Drive</button>` : ''}
         <div class="ph-cov">
           <div class="ph-cov-pct">${cov !== null ? cov+'%' : '—'}</div>
           <div class="ph-cov-lbl">Cobertura</div>
@@ -1918,7 +1933,7 @@ async function renderImpPersona() {
           <button class="btn-action secondary" onclick="openRecibo('IMP_${impEsc(x.ci)}')">📎 Recibo</button>
           <button class="btn-action danger" onclick="generatePDF('IMP_${impEsc(x.ci)}')">⬇ PDF</button>
           <button class="btn-action secondary" onclick="subirFotosADrive('IMP_${impEsc(x.ci)}')">📸 Fotos a Drive</button>
-          <button class="btn-action secondary" onclick="generarPPT('IMP_${impEsc(x.ci)}')">📊 PPT a Drive</button>
+          <button class="btn-action gold" onclick="abrirVistaPrevia('IMP_${impEsc(x.ci)}')">👁 Vista previa y Drive</button>
           <div class="ph-cov">
             <div class="ph-cov-pct">${dias !== null ? dias : '—'}</div>
             <div class="ph-cov-lbl">Días trabajados</div>
@@ -2832,7 +2847,9 @@ async function crearCarpetasDrive() {
 // ══════════════════════════════════════════════
 // PDF NOMINA
 // ══════════════════════════════════════════════
-async function generatePDF(pid) {
+// Arma el HTML del reporte (resumen + semanas con fotos + recibo). Lo usan
+// el boton PDF y la Vista previa (03/12: vista previa antes de guardar en Drive).
+async function construirHtmlReporte(pid) {
   const p = nominaPersona(pid);
   if (!p) return;
   const ym = nominaYm(pid);
@@ -2931,13 +2948,19 @@ async function generatePDF(pid) {
   ${reciboPage}
   </body></html>`;
 
+  return { html, mesLbl, ym, primerNombre, nombre: p.name };
+}
+
+async function generatePDF(pid) {
+  const r = await construirHtmlReporte(pid);
+  if (!r) return;
   const win = window.open('','_blank');
-  win.document.write(html);
+  win.document.write(r.html);
   win.document.close();
   win.onload = () => { win.focus(); win.print(); };
 
   // Genera un PDF real (no el HTML crudo) y lo sube a Drive
-  await generarYSubirPDF(html, mesLbl, ym, primerNombre, pid, p.name);
+  await generarYSubirPDF(r.html, r.mesLbl, r.ym, r.primerNombre, pid, r.nombre);
 }
 
 // Arma el HTML de una pagina HHEE para UNA persona (mismas tarjetas que
@@ -3116,6 +3139,49 @@ async function htmlAPdfDataUrl(htmlContent, { orientation = 'landscape' } = {}) 
   }
 }
 
+// ── Vista previa del reporte (04/12/2026) ──
+// Muestra el reporte del mes (resumen, semanas con fotos y recibo) antes de
+// guardarlo. Con "Guardar" se suben a Drive el PPT y una copia en PDF.
+let previa = null;
+async function abrirVistaPrevia(pid) {
+  showToast('Armando la vista previa...', '');
+  let r;
+  try { r = await construirHtmlReporte(pid); }
+  catch (e) { showToast('No se pudo armar la vista previa: ' + e.message, 'error'); return; }
+  if (!r) return;
+  previa = { pid, ...r };
+  document.getElementById('previaTitulo').textContent = 'Vista previa · ' + formatName(r.nombre) + ' · ' + r.mesLbl;
+  const tieneRecibo = !!(await dbGet('receipts', pid + '_' + r.ym))?.photoData;
+  const aviso = document.getElementById('previaAviso');
+  aviso.style.display = tieneRecibo ? 'none' : 'block';
+  aviso.textContent = '⚠️ Este mes no tiene recibo cargado en esta computadora. Si querés que vaya en el reporte, cerrá esta ventana y usá 📎 Recibo primero.';
+  const estilo = '<style>body{background:#e5e7eb!important;padding:12px 0}body>div{background:#fff;margin:0 auto 14px;box-shadow:0 2px 10px rgba(0,0,0,.15)}</style>';
+  document.getElementById('previaFrame').srcdoc = r.html.replace('</head>', estilo + '</head>');
+  const btn = document.getElementById('previaGuardarBtn');
+  btn.disabled = false; btn.textContent = '✅ Guardar PPT y PDF en Drive';
+  document.getElementById('previaOverlay').classList.add('open');
+}
+function cerrarVistaPrevia() {
+  if (document.getElementById('previaGuardarBtn').disabled) return;   // no cerrar mientras guarda
+  document.getElementById('previaOverlay').classList.remove('open');
+}
+async function guardarReporteDrive() {
+  if (!previa) return;
+  const btn = document.getElementById('previaGuardarBtn');
+  btn.disabled = true; btn.textContent = 'Guardando PPT...';
+  const okPpt = await generarPPT(previa.pid);
+  btn.textContent = 'Guardando PDF...';
+  const okPdf = await generarYSubirPDF(previa.html, previa.mesLbl, previa.ym, previa.primerNombre, previa.pid, previa.nombre);
+  btn.disabled = false;
+  if (okPpt && okPdf) {
+    document.getElementById('previaOverlay').classList.remove('open');
+    showToast('PPT y PDF guardados en Drive ✓', 'success');
+  } else {
+    btn.textContent = '↻ Reintentar';
+    showToast(!okPpt && !okPdf ? 'No se pudo guardar el PPT ni el PDF' : !okPpt ? 'El PDF se guardó, pero el PPT no' : 'El PPT se guardó, pero el PDF no', 'error');
+  }
+}
+
 async function generarYSubirPDF(htmlContent, mesLbl, ym, primerNombre, pid, nombreCompleto) {
   try {
     showToast('Generando PDF...', '');
@@ -3130,9 +3196,11 @@ async function generarYSubirPDF(htmlContent, mesLbl, ym, primerNombre, pid, nomb
 
     if (data.ok) showToast('PDF subido a Drive ✓', 'success');
     else showToast('Error al subir el PDF: ' + (data.error || ''), 'error');
+    return !!data.ok;
   } catch (e) {
     console.error('Error en generarYSubirPDF:', e.message);
     showToast('Error al generar/subir el PDF: ' + e.message, 'error');
+    return false;
   }
 }
 
@@ -3317,6 +3385,16 @@ async function generarPPT(pid) {
       if (semana2) await dibujarFilaSemana(slide, semana2, 1.15 + rowH);
     }
 
+    // Recibo del mes (pedido 04/12/2026: antes iba en el PDF pero no en el PPT)
+    const reciboRec = await dbGet('receipts', pid + '_' + ym);
+    if (reciboRec?.photoData) {
+      const slideRecibo = pptx.addSlide();
+      slideRecibo.background = { color: 'FFFFFF' };
+      agregarHeader(slideRecibo, 'RECIBO DE REMUNERACIONES', mesLbl);
+      const rh = H - 1.25;
+      slideRecibo.addImage({ data: reciboRec.photoData, x: PAD, y: 1.05, w: AW, h: rh, sizing: { type: 'contain', w: AW, h: rh } });
+    }
+
     const pptxBase64 = await pptx.write({ outputType: 'base64' });
     const carpetaId = await obtenerCarpetaPersonaId(pid, ym);
     const nombreArchivo = 'Asistencia_' + mesLbl.replace(/ /g, '_') + '_' + primerNombre + '.pptx';
@@ -3330,9 +3408,11 @@ async function generarPPT(pid) {
 
     if (data.ok) showToast('PPT subido a Drive ✓', 'success');
     else showToast('Error al subir el PPT: ' + (data.error || ''), 'error');
+    return !!data.ok;
   } catch (e) {
     console.error('Error en generarPPT:', e.message);
     showToast('Error al generar/subir el PPT: ' + e.message, 'error');
+    return false;
   }
 }
 
